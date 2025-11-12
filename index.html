@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MENU HACK v9.4</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Rajdhani:wght@700&display=swap" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@900&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+        html, body { height: 100%; overflow: hidden; background: #000; font-family: 'Rajdhani', sans-serif; }
+
+        #app { height: 100%; position: relative; }
+
+        /* MATRIX RAIN */
+        #matrix { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; opacity: 0; transition: opacity 1s; }
+        #matrix.active { opacity: 0.6; }
+
+        /* LOGIN */
+        .login-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 1002;
+        }
+
+        .login-title {
+            font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 8vw, 36px); color: #0f0;
+            text-shadow: 0 0 20px #0f0; margin-bottom: 30px; animation: glitch 2s infinite;
+        }
+        @keyframes glitch {
+            0%,100%{text-shadow:2px 0 #0f0,-2px 0 #00f;}10%{text-shadow:2px 0 #f00,-2px 0 #0ff;}
+            20%{text-shadow:2px 0 #00f,-2px 0 #f00;}30%{text-shadow:2px 0 #0ff,-2px 0 #f00;}
+        }
+
+        .password-input {
+            width: 80%; max-width: 300px; padding: 16px; font-size: 18px;
+            background: #111; border: 2px solid #0f0; color: #0f0; text-align: center;
+            border-radius: 12px; box-shadow: 0 0 20px #0f0; outline: none; font-family: monospace;
+        }
+
+        .login-btn {
+            margin-top: 25px; padding: 14px 50px; background: linear-gradient(#0f0, #0a0); color: #000;
+            border: none; border-radius: 12px; font-weight: bold; font-size: 18px;
+            cursor: pointer; box-shadow: 0 0 25px #0f0; transition: all 0.3s;
+        }
+        .login-btn:active { transform: scale(0.95); background: #0f8; }
+
+        /* NÚT MỞ/HIDE */
+        .open-btn {
+            position: fixed; top: 20px; left: 20px; width: 70px; height: 70px;
+            background: radial-gradient(circle, #ff00ff80, #00ffff80); border: 3px solid #fff;
+            border-radius: 50%; display: flex; justify-content: center; align-items: center;
+            font-size: 28px; color: #fff; cursor: pointer; z-index: 1000;
+            box-shadow: 0 0 30px #ff00ff, inset 0 0 20px rgba(255,255,255,0.3);
+            animation: pulse 1.5s infinite; opacity: 0; visibility: hidden; transition: all 0.5s;
+        }
+        .open-btn.visible { opacity: 1; visibility: visible; }
+
+        @keyframes pulse { 0%,100%{transform:scale(1);}50%{transform:scale(1.1);} }
+
+        /* MENU */
+        .hack-menu {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) scale(0.8);
+            width: 95%; max-width: 450px; max-height: 70vh; overflow-y: auto;
+            background: rgba(5,5,30,0.98); border: 3px solid #00ffff; border-radius: 28px;
+            padding: 25px; box-shadow: 0 0 50px #00ffff, 0 0 100px #ff00ff; z-index: 999;
+            opacity: 0; visibility: hidden; transition: all 0.4s ease; backdrop-filter: blur(10px);
+        }
+        .hack-menu.active {
+            transform: translateX(-50%) scale(1); opacity: 1; visibility: visible;
+        }
+
+        .menu-header {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;
+        }
+        .title { font-family: 'Orbitron', sans-serif; font-size: 24px; color: #00ffff; text-shadow: 0 0 15px #00ffff; }
+        .close-btn { width: 40px; height: 40px; background: #ff0066; color: #fff; border: 2px solid #fff; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 20px; cursor: pointer; box-shadow: 0 0 20px #ff0066; }
+        .close-btn:active { transform: scale(0.9); }
+
+        .inject-all {
+            display: block; margin: 0 auto 15px; padding: 14px 40px; width: 100%;
+            background: linear-gradient(135deg, #ff00ff, #00ffff); color: #fff; border: none;
+            border-radius: 20px; font-weight: bold; font-size: 16px; cursor: pointer;
+            box-shadow: 0 0 25px #ff00ff; transition: all 0.3s;
+        }
+        .inject-all:active { transform: scale(0.98); box-shadow: 0 0 40px #00ffff; }
+
+        .hack-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+        .hack-item {
+            background: linear-gradient(135deg, rgba(0,255,255,0.2), rgba(255,0,255,0.2)); border: 2px solid #00ffff;
+            border-radius: 16px; padding: 14px 8px; text-align: center; color: #fff; font-size: 12px;
+            font-weight: bold; cursor: pointer; transition: all 0.3s; box-shadow: 0 0 10px rgba(0,255,255,0.3);
+            position: relative; overflow: hidden;
+        }
+        .hack-item::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); transition: 0.5s;
+        }
+        .hack-item:hover::before { left: 100%; }
+        .hack-item.active {
+            background: rgba(0,255,0,0.6); border-color: #00ff00; box-shadow: 0 0 30px #00ff00; color: #000;
+        }
+        .hack-item:active { transform: scale(0.95); }
+
+        .switch { position: relative; display: block; width: 44px; height: 24px; margin: 8px auto 0; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #333;
+            transition: 0.4s; border-radius: 34px; border: 1px solid #00ffff; cursor: pointer;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 20px; width: 20px; left: 2px; bottom: 2px;
+            background: linear-gradient(#ff00ff, #00ffff); transition: 0.4s; border-radius: 50%;
+            box-shadow: 0 0 5px #00ffff;
+        }
+        input:checked + .slider { background: #00ff00; box-shadow: 0 0 10px #00ff00; }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        .footer { text-align: center; margin-top: 20px; color: #00ff00; font-size: 13px; text-shadow: 0 0 10px #00ff00; animation: blink 1.5s infinite; }
+        @keyframes blink { 0%,100%{opacity:1;}50%{opacity:0.5;} }
+
+        /* NOTIF */
+        .inject-notif {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #00ff00, #00ff88); color: #000; padding: 20px 40px;
+            border-radius: 20px; font-weight: bold; font-size: 18px; font-family: 'Orbitron';
+            box-shadow: 0 0 40px #00ff00; opacity: 0; visibility: hidden; transition: all 0.4s; z-index: 1001;
+            text-align: center; min-width: 200px;
+        }
+        .inject-notif.show { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1.1); }
+
+        /* AUTO HIDE COUNTDOWN */
+        .countdown { position: absolute; top: 10px; right: 15px; color: #ffaa00; font-size: 14px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- LOGIN -->
+        <div class="login-screen" id="loginScreen">
+            <div class="login-title">MEMU HACK v9.4</div>
+            <input type="password" class="password-input" id="password" placeholder="Nhập: ">
+            <button class="login-btn" onclick="login()">ĐĂNG NHẬP</button>
+        </div>
+
+        <!-- MATRIX -->
+        <canvas id="matrix"></canvas>
+
+        <!-- NÚT SHOW/HIDE -->
+        <div class="open-btn" id="openBtn">⚡</div>
+
+        <!-- MENU -->
+        <div class="hack-menu" id="menu">
+            <div class="menu-header">
+                <div class="title">WOW DEPP v9.4</div>
+                <div class="close-btn" onclick="toggleMenu()">×</div>
+            </div>
+            <div class="countdown" id="countdown">10s</div>
+            <button class="inject-all" onclick="injectAll()">🚀 INJECT ALL</button>
+
+            <div class="hack-list">
+                <div class="hack-item" data-hack="aimlock"><div>AIMLOCK</div><label class="switch"><input type="checkbox" id="aimlock"><span class="slider"></span></label></div>
+                <div class="hack-item" data-hack="headshot"><div>HEADSHOT</div><label class="switch"><input type="checkbox" id="headshot"><span class="slider"></span></label></div>
+                <div class="hack-item" data-hack="norecoil"><div>NO RECOIL</div><label class="switch"><input type="checkbox" id="norecoil"><span class="slider"></span></label></div>
+                <div class="hack-item" data-hack="wallhack"><div>WALLHACK ESP</div><label class="switch"><input type="checkbox" id="wallhack"><span class="slider"></span></label></div>
+                <div class="hack-item" data-hack="radar"><div>RADAR MAP</div><label class="switch"><input type="checkbox" id="radar"><span class="slider"></span></label></div>
+                <div class="hack-item" data-hack="diamonds"><div>UNLIMITED DM</div><label class="switch"><input type="checkbox" id="diamonds"><span class="slider"></span></label></div>
+                <div class="hack-item" data-hack="autskin"><div>AUTO SKIN</div><label class="switch"><input type="checkbox" id="autskin"><span class="slider"></span></label></div>
+                <div class="hack-item" data-hack="medkit"><div>MEDKIT LOC</div><label class="switch"><input type="checkbox" id="medkit"><span class="slider"></span></label></div>
+                <div class="hack-item" data-hack="flycar"><div>FLY CAR</div><label class="switch"><input type="checkbox" id="flycar"><span class="slider"></span></label></div>
+                <div class="hack-item" data-hack="teleport"><div>TELEPORT</div><label class="switch"><input type="checkbox" id="teleport"><span class="slider"></span></label></div>
+                <div class="hack-item" data-hack="speed"><div>SPEED x10</div><label class="switch"><input type="checkbox" id="speed"><span class="slider"></span></label></div>
+                <div class="hack-item" data-hack="ammo"><div>UNLIMITED AMMO</div><label class="switch"><input type="checkbox" id="ammo"><span class="slider"></span></label></div>
+                <div class="hack-item" data-hack="magic"><div>MAGIC BULLET</div><label class="switch"><input type="checkbox" id="magic"><span class="slider"></span></label></div>
+                <div class="hack-item" data-hack="flykill"><div>FLY KILL</div><label class="switch"><input type="checkbox" id="flykill"><span class="slider"></span></label></div>
+            </div>
+
+            <div class="footer">STATUS: <span id="status">UNDETECTED</span> | 100% ANTI-BAN</div>
+        </div>
+
+        <!-- NOTIF -->
+        <div class="inject-notif" id="notif">INJECTED!</div>
+    </div>
+
+    <script>
+        const PASS = 'iossang';
+        const loginScreen = document.getElementById('loginScreen');
+        const openBtn = document.getElementById('openBtn');
+        const menu = document.getElementById('menu');
+        const matrix = document.getElementById('matrix');
+        const ctx = matrix.getContext('2d');
+        const notif = document.getElementById('notif');
+        const status = document.getElementById('status');
+        const countdownEl = document.getElementById('countdown');
+        let drops = [], matrixActive = false, autoHideTimer;
+
+        // LOGIN
+        function login() {
+            if (document.getElementById('password').value === PASS) {
+                loginScreen.style.display = 'none';
+                openBtn.classList.add('visible');
+                startMatrix();
+            } else {
+                alert('❌ SAI MẬT KHẨU! Thử');
+                document.getElementById('password').value = '';
+            }
+        }
+        document.getElementById('password').addEventListener('keypress', e => { if (e.key === 'Enter') login(); });
+
+        // MATRIX
+        function startMatrix() {
+            const resize = () => {
+                matrix.width = window.innerWidth * window.devicePixelRatio;
+                matrix.height = window.innerHeight * window.devicePixelRatio;
+                ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            };
+            resize();
+            window.addEventListener('resize', resize);
+            const cols = Math.floor(matrix.width / 20);
+            drops = Array(cols).fill(1);
+            matrix.classList.add('active');
+            matrixActive = true;
+            drawMatrix();
+        }
+        function drawMatrix() {
+            if (!matrixActive) return;
+            ctx.fillStyle = 'rgba(0,0,0,0.05)';
+            ctx.fillRect(0, 0, matrix.width, matrix.height);
+            ctx.fillStyle = '#0f0';
+            ctx.font = '15px monospace';
+            drops.forEach((drop, i) => {
+                const text = String.fromCharCode(0x30A0 + Math.random() * 96);
+                ctx.fillText(text, i * 20, drop * 20);
+                if (drop * 20 > matrix.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            });
+            requestAnimationFrame(drawMatrix);
+        }
+
+        // MENU TOGGLE
+        function toggleMenu() {
+            const isActive = menu.classList.contains('active');
+            menu.classList.toggle('active');
+            openBtn.textContent = isActive ? '⚡' : '❌';
+            if (!isActive) startAutoHide(); // Bắt đầu đếm ngược khi mở
+            else clearTimeout(autoHideTimer);
+        }
+
+        // AUTO HIDE 10s
+        function startAutoHide() {
+            let time = 10;
+            countdownEl.textContent = `${time}s`;
+            countdownEl.style.display = 'block';
+            autoHideTimer = setInterval(() => {
+                time--;
+                countdownEl.textContent = `${time}s`;
+                if (time <= 0) {
+                    clearInterval(autoHideTimer);
+                    toggleMenu();
+                    countdownEl.style.display = 'none';
+                }
+            }, 1000);
+        }
+
+        // INJECT ALL
+        function injectAll() {
+            document.querySelectorAll('.switch input:not(:checked)').forEach(cb => {
+                cb.checked = true;
+                cb.dispatchEvent(new Event('change'));
+            });
+            showNotif('🚀 ALL HACKS INJECTED!');
+            navigator.vibrate?.(200); // Rung iPhone/Android
+        }
+
+        // SHOW NOTIF + VIBRATE
+        function showNotif(msg) {
+            notif.textContent = msg;
+            notif.classList.add('show');
+            navigator.vibrate?.([100, 50, 100]); // Pattern rung
+            setTimeout(() => notif.classList.remove('show'), 2000);
+        }
+
+        // SWITCH EVENTS + LOCALSTORAGE
+        document.querySelectorAll('.switch input').forEach(cb => {
+            cb.addEventListener('change', function() {
+                const item = this.closest('.hack-item');
+                item.classList.toggle('active', this.checked);
+                const hackName = item.querySelector('div').textContent;
+                if (this.checked) {
+                    showNotif(`${hackName} ✅`);
+                    console.log(`[WOWDEPP v9.4] ${hackName} ACTIVATED`);
+                }
+                localStorage.setItem(this.id, this.checked);
+                updateStatus();
+            });
+            // LOAD STATE
+            if (localStorage.getItem(this.id) === 'true') {
+                this.checked = true;
+                this.closest('.hack-item').classList.add('active');
+            }
+        });
+
+        function updateStatus() {
+            const active = document.querySelectorAll('.switch input:checked').length;
+            const total = document.querySelectorAll('.switch input').length;
+            status.textContent = active > 0 ? `ACTIVE ${active}/${total}` : 'UNDETECTED';
+        }
+
+        // EVENTS
+        openBtn.addEventListener('click', toggleMenu);
+        updateStatus();
+   </script>
+</body>
+</html>
